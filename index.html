@@ -43,7 +43,7 @@ button{border:0;border-radius:6px;padding:11px 15px;font-weight:bold;cursor:poin
 <div class="field"><label>Supporting Photos</label><input data-k="photos" type="file" accept="image/*" multiple></div>
 </div></div></template>
 <script>
-const POWER_AUTOMATE_URL="PASTE_YOUR_POWER_AUTOMATE_HTTP_POST_URL_HERE";
+const POWER_AUTOMATE_URL="https://default273c8bd49ad24ff6a8e423b0723952.ee.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/23/workflows/59a989f7122b4704878ac299d321fea3/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=TLm4j4p_DEd1Jd_VhYGfijFR9peAQI0EcOpvXZUHjzQ";
 const records=document.getElementById("records"),statusBox=document.getElementById("status");
 function addRecord(){let e=document.getElementById("tpl").content.firstElementChild.cloneNode(true);e.querySelector(".remove").onclick=()=>{e.remove();numberRecords()};records.appendChild(e);numberRecords()}
 function numberRecords(){[...records.children].forEach((e,i)=>e.querySelector("h3").textContent="Object record "+(i+1))}
