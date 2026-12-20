@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyclone Kaani – Form 3</title>
+<style>
+body{font:15px/1.5 Arial,sans-serif;background:#f2f6f7;color:#183039;margin:0}.wrap{max-width:900px;margin:24px auto;padding:0 14px}
+header,.panel{background:white;border:1px solid #cad8dc;border-radius:10px;padding:20px;margin-bottom:15px}
+header{background:#173f4b;color:white}h1{margin:5px 0 8px;font-size:26px}h2{font-size:19px;color:#176b78;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{min-width:0}label{display:block;font-weight:bold;font-size:13px;margin-bottom:5px;color:#244650}
+input,textarea,select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #b8c9ce;border-radius:6px;font:inherit}textarea{min-height:70px}
+.entry{border:1px solid #cad8dc;border-radius:8px;padding:15px;margin:12px 0;background:#fbfdfd}.entryhead{display:flex;justify-content:space-between;align-items:center}
+button{border:0;border-radius:6px;padding:11px 15px;font-weight:bold;cursor:pointer}.primary{background:#176b78;color:white}.secondary{background:#e4eff1;color:#173f4b}.danger{background:#fae8e6;color:#842e26}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.hint,.small{font-size:13px;color:#52666d}.status{padding:12px;border-radius:6px;margin-top:12px}.ok{background:#e7f5eb;color:#185c31}.err{background:#fff0ed;color:#842e26}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.wrap{margin:12px auto}header,.panel{padding:15px}}
+</style></head><body><div class="wrap">
+<header><div><b>CYCLONE KAANI · QUICK DAMAGE ASSESSMENT · FORM 3</b></div><h1>Collection condition and salvage log</h1>
+<p>Completed by whoever inspects, dries or moves objects, manuscripts and documents. Use the object number and location code from the preparedness list so every object can be traced.</p>
+<p>Damage level: 1 minor · 2 moderate · 3 severe. If time is short, record the object number, damage level, destination, and the mover’s name and telephone number.</p></header>
+<form id="f">
+<section class="panel"><h2>List Details</h2><p class="hint">Complete once for each list.</p><div class="grid">
+<div class="field"><label>Prepared by (name and position) *</label><input id="preparedBy" required></div>
+<div class="field"><label>Telephone</label><input id="telephone" type="tel"></div>
+<div class="field"><label>Date and time prepared *</label><input id="preparedAt" type="datetime-local" required></div>
+<div class="field"><label>Checked by (name and position)</label><input id="checkedBy"></div></div></section>
+<section class="panel"><h2>Object Records</h2><p class="hint">Add one record for each object. For a large collection, list by shelf or box.</p>
+<div id="records"></div><button type="button" class="secondary" id="add">+ Add object record</button></section>
+<section class="panel"><h2>Submit Collection Log</h2><label>Person submitting (optional)</label><input id="submittedBy">
+<div class="actions"><button class="primary" type="submit">Submit records</button><button type="button" class="secondary" id="json">Download submission JSON</button></div>
+<div id="status"></div><p class="small">Large images may exceed your flow's request or connector limits; resize photos before upload if necessary.</p></section>
+</form></div>
+<template id="tpl"><div class="entry"><div class="entryhead"><h3>Object record</h3><button type="button" class="danger remove">Remove</button></div>
+<div class="grid">
+<div class="field"><label>Object no. *</label><input data-k="objectNo" required></div>
+<div class="field"><label>Description (type, material)</label><input data-k="description"></div>
+<div class="field"><label>Where found (site, floor, room, shelf)</label><input data-k="whereFound"></div>
+<div class="field"><label>Damage level (1, 2 or 3)</label><select data-k="damageLevel"><option value="">Select</option><option>1</option><option>2</option><option>3</option></select></div>
+<div class="field" style="grid-column:1/-1"><label>Damage found (wet, mud, mould, broken, torn, missing)</label><textarea data-k="damageFound"></textarea></div>
+<div class="field" style="grid-column:1/-1"><label>Action taken (dried, wrapped, moved, left in place)</label><textarea data-k="actionTaken"></textarea></div>
+<div class="field"><label>Moved to (where it is kept)</label><input data-k="movedTo"></div>
+<div class="field"><label>Moved by (names and telephone)</label><input data-k="movedBy"></div>
+<div class="field"><label>Date and time moved</label><input data-k="dateTimeMoved" type="datetime-local"></div>
+<div class="field"><label>Received by (name and telephone)</label><input data-k="receivedBy"></div>
+<div class="field"><label>Date and time received</label><input data-k="dateTimeReceived" type="datetime-local"></div>
+<div class="field"><label>Supporting Photos</label><input data-k="photos" type="file" accept="image/*" multiple></div>
+</div></div></template>
+<script>
+const POWER_AUTOMATE_URL="PASTE_YOUR_POWER_AUTOMATE_HTTP_POST_URL_HERE";
+const records=document.getElementById("records"),statusBox=document.getElementById("status");
+function addRecord(){let e=document.getElementById("tpl").content.firstElementChild.cloneNode(true);e.querySelector(".remove").onclick=()=>{e.remove();numberRecords()};records.appendChild(e);numberRecords()}
+function numberRecords(){[...records.children].forEach((e,i)=>e.querySelector("h3").textContent="Object record "+(i+1))}
+function get(e,k){return e.querySelector('[data-k="'+k+'"]')?.value?.trim()||""}
+function clean(s){return (s||"Object").replace(/[^A-Za-z0-9_-]+/g,"_").slice(0,45)||"Object"}
+async function payload(){let objects=[];for(let i=0;i<records.children.length;i++){let e=records.children[i],no=get(e,"objectNo"),photos=[],files=[...(e.querySelector('[data-k="photos"]').files||[])];for(let j=0;j<files.length;j++){let f=files[j],data=await new Promise((ok,bad)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=bad;r.readAsDataURL(f)});photos.push({fileName:clean(no)+"_"+String(j+1).padStart(3,"0")+"_"+clean(f.name),contentType:f.type||"application/octet-stream",contentBase64:String(data).split(",")[1]})}
+objects.push({recordSequence:i+1,objectNo:no,description:get(e,"description"),whereFound:get(e,"whereFound"),damageFound:get(e,"damageFound"),damageLevel:get(e,"damageLevel"),actionTaken:get(e,"actionTaken"),movedTo:get(e,"movedTo"),movedBy:get(e,"movedBy"),dateTimeMoved:get(e,"dateTimeMoved"),receivedBy:get(e,"receivedBy"),dateTimeReceived:get(e,"dateTimeReceived"),photographsCount:photos.length,photoFileNames:photos.map(x=>x.fileName).join("; "),photos})}
+return {formName:"Cyclone Kaani – Form 3 Collection Condition and Salvage Log",submissionId:"KAANI-F3-"+Date.now(),submittedAt:new Date().toISOString(),listDetails:{preparedBy:document.getElementById("preparedBy").value.trim(),telephone:document.getElementById("telephone").value.trim(),preparedAt:document.getElementById("preparedAt").value,checkedBy:document.getElementById("checkedBy").value.trim(),submittedBy:document.getElementById("submittedBy").value.trim()},objects}}
+document.getElementById("add").onclick=addRecord;
+document.getElementById("json").onclick=async()=>{let p=await payload(),a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:"application/json"}));a.href=u;a.download="Cyclone_Kaani_Form3_Submission.json";a.click();URL.revokeObjectURL(u)};
+document.getElementById("f").onsubmit=async ev=>{ev.preventDefault();try{if(!records.children.length)throw Error("Add at least one object record.");for(let e of records.children)if(!get(e,"objectNo"))throw Error("Every object needs an object number.");let p=await payload();if(POWER_AUTOMATE_URL.includes("PASTE_YOUR"))throw Error("Add your Power Automate URL in the HTML file first.");let r=await fetch(POWER_AUTOMATE_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(p)});if(!r.ok)throw Error("Flow returned HTTP "+r.status);statusBox.className="status ok";statusBox.textContent="Submission sent successfully."}catch(x){statusBox.className="status err";statusBox.textContent="Submission failed: "+x.message}};
+addRecord();
+</script></body></html>
