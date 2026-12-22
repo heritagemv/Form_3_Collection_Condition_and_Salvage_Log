@@ -24,7 +24,7 @@ button{border:0;border-radius:6px;padding:11px 15px;font-weight:bold;cursor:poin
 <section class="panel"><h2>Object Records</h2><p class="hint">Add one record for each object. For a large collection, list by shelf or box.</p>
 <div id="records"></div><button type="button" class="secondary" id="add">+ Add object record</button></section>
 <section class="panel"><h2>Submit Collection Log</h2><label>Person submitting (optional)</label><input id="submittedBy">
-<div class="actions"><button class="primary" type="submit">Submit records</button><button type="button" class="secondary" id="json">Download submission JSON</button></div>
+<div class="actions"><button class="primary" type="submit">Submit records</button><button type="button" class="secondary" id="printBtn">🖨️ Print / Preview PDF</button><button type="button" class="secondary" id="json">Download submission JSON</button></div>
 <div id="status"></div><p class="small">Large images may exceed your flow's request or connector limits; resize photos before upload if necessary.</p></section>
 </form></div>
 <template id="tpl"><div class="entry"><div class="entryhead"><h3>Object record</h3><button type="button" class="danger remove">Remove</button></div>
@@ -56,4 +56,5 @@ document.getElementById("add").onclick=addRecord;
 document.getElementById("json").onclick=async()=>{let p=await payload(),a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:"application/json"}));a.href=u;a.download="Cyclone_Kaani_Form3_Submission.json";a.click();URL.revokeObjectURL(u)};
 document.getElementById("f").onsubmit=async ev=>{ev.preventDefault();try{if(!records.children.length)throw Error("Add at least one object record.");for(let e of records.children)if(!get(e,"objectNo"))throw Error("Every object needs an object number.");let p=await payload();if(POWER_AUTOMATE_URL.includes("PASTE_YOUR"))throw Error("Add your Power Automate URL in the HTML file first.");let r=await fetch(POWER_AUTOMATE_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(p)});if(!r.ok)throw Error("Flow returned HTTP "+r.status);statusBox.className="status ok";statusBox.textContent="Submission sent successfully."}catch(x){statusBox.className="status err";statusBox.textContent="Submission failed: "+x.message}};
 addRecord();
+document.getElementById('printBtn').addEventListener('click', () => window.print());
 </script></body></html>
